@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KNN Learning Hub | Panduan K-Nearest Neighbors</title>
+  <meta name="description" content="Panduan komprehensif algoritma K-Nearest Neighbors (KNN): teori, metrik jarak, pembobotan, visualisasi interaktif, dan implementasi Python dari scratch.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans:['Inter','sans-serif'], display:['Sora','sans-serif'], mono:['JetBrains Mono','monospace'] }
+      }}
+    }
+  </script>
+  <style>
+    body { background:#0f0f1a; font-family:'Inter',sans-serif; color:#e2e8f0; }
+    .gt { background:linear-gradient(135deg,#818cf8,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .badge { display:inline-flex; align-items:center; padding:0.2rem 0.65rem; border-radius:9999px; font-size:0.65rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; }
+    .b-indigo { background:rgba(99,102,241,0.15); color:#a5b4fc; border:1px solid rgba(99,102,241,0.2); }
+    .card { background:#16162a; border:1px solid #2a2a4a; border-radius:12px; }
+    .module-card { background:#16162a; border:1px solid #2a2a4a; border-radius:14px; padding:1.75rem; display:block; text-decoration:none; color:inherit; transition:all 0.22s ease; }
+    .module-card:hover { transform:translateY(-4px); border-color:rgba(99,102,241,0.5); box-shadow:0 0 30px rgba(99,102,241,0.12); }
+    .icon-box { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; margin-bottom:0.875rem; font-family:'JetBrains Mono',monospace; }
+    .stat-num { font-family:'Sora',sans-serif; font-size:1.85rem; font-weight:800; background:linear-gradient(135deg,#818cf8,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .btn-p { display:inline-flex; align-items:center; gap:6px; padding:0.6rem 1.5rem; border-radius:8px; background:#4f46e5; color:white; font-weight:600; font-size:0.875rem; text-decoration:none; transition:all 0.2s; }
+    .btn-p:hover { background:#4338ca; }
+    .btn-s { display:inline-flex; align-items:center; gap:6px; padding:0.6rem 1.5rem; border-radius:8px; background:transparent; color:#a5b4fc; font-weight:600; font-size:0.875rem; text-decoration:none; border:1px solid rgba(99,102,241,0.4); transition:all 0.2s; }
+    .btn-s:hover { background:rgba(99,102,241,0.1); }
+    .feat-item { display:flex; align-items:flex-start; gap:12px; padding:1rem 1.25rem; background:#16162a; border:1px solid #2a2a4a; border-radius:10px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 border-b border-[#2a2a4a]" style="background:rgba(15,15,26,0.9);backdrop-filter:blur(20px);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+      <a href="index.html" class="flex items-center gap-3 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-mono font-bold text-white text-sm">K</div>
+        <span class="font-bold text-white text-base" style="font-family:'Sora',sans-serif;">KNN Learning Hub</span>
+      </a>
+      <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
+        <li><a href="index.html" class="text-sm font-medium px-3 py-1.5 rounded bg-indigo-600/10 text-indigo-400 no-underline">Beranda</a></li>
+        <li><a href="materi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Materi</a></li>
+        <li><a href="metrik.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Metrik Jarak</a></li>
+        <li><a href="bobot.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Pembobotan</a></li>
+        <li><a href="visualisasi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Visualisasi</a></li>
+        <li><a href="implementasi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Implementasi</a></li>
+      </ul>
+      <button class="md:hidden p-2 text-slate-400 hover:text-white" onclick="document.getElementById('mn').classList.toggle('hidden')">&#9776;</button>
+    </div>
+    <div id="mn" class="hidden md:hidden flex-col gap-1 px-4 pb-3 bg-[#16162a] border-t border-[#2a2a4a]">
+      <a href="index.html" class="block text-sm px-3 py-2 rounded bg-indigo-600/10 text-indigo-400 no-underline">Beranda</a>
+      <a href="materi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Materi</a>
+      <a href="metrik.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Metrik Jarak</a>
+      <a href="bobot.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Pembobotan</a>
+      <a href="visualisasi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Visualisasi</a>
+      <a href="implementasi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Implementasi</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+      <div class="badge b-indigo mb-6 mx-auto">Algoritma Machine Learning</div>
+      <h1 class="text-3xl sm:text-5xl font-bold text-white leading-tight mb-6" style="font-family:'Sora',sans-serif;">
+        Kuasai Algoritma<br>
+        <span class="gt">K-Nearest Neighbors</span>
+      </h1>
+      <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+        Panduan komprehensif KNN — dari konsep dasar hingga implementasi dari <em>scratch</em>, metrik jarak, strategi pembobotan, dan visualisasi interaktif.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="materi.html" class="btn-p">Mulai Belajar &rarr;</a>
+        <a href="visualisasi.html" class="btn-s">Coba Visualisasi</a>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 mb-16">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="card p-5 text-center"><div class="stat-num">6</div><div class="text-slate-500 text-xs mt-1 uppercase tracking-wider">Modul Materi</div></div>
+        <div class="card p-5 text-center"><div class="stat-num">7</div><div class="text-slate-500 text-xs mt-1 uppercase tracking-wider">Metrik Jarak</div></div>
+        <div class="card p-5 text-center"><div class="stat-num">5</div><div class="text-slate-500 text-xs mt-1 uppercase tracking-wider">Strategi Bobot</div></div>
+        <div class="card p-5 text-center"><div class="stat-num">100%</div><div class="text-slate-500 text-xs mt-1 uppercase tracking-wider">Dari Scratch</div></div>
+      </div>
+    </div>
+
+    <!-- MODULES -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 mb-20">
+      <h2 class="font-bold text-white text-xl sm:text-2xl mb-2" style="font-family:'Sora',sans-serif;">Modul Pembelajaran</h2>
+      <p class="text-slate-400 text-sm mb-8">Urutan belajar yang direkomendasikan dari fondasi hingga implementasi.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <a href="materi.html" class="module-card">
+          <div class="icon-box" style="background:rgba(99,102,241,0.15);color:#818cf8;">01</div>
+          <h3 class="font-bold text-white text-base mb-2" style="font-family:'Sora',sans-serif;">Materi KNN</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Konsep dasar, cara kerja step-by-step, varian KNN, parameter K, normalisasi data, kelebihan dan kekurangan.</p>
+          <div class="mt-4 text-indigo-400 text-sm font-medium">Pelajari &rarr;</div>
+        </a>
+
+        <a href="metrik.html" class="module-card">
+          <div class="icon-box" style="background:rgba(56,189,248,0.15);color:#38bdf8;">02</div>
+          <h3 class="font-bold text-white text-base mb-2" style="font-family:'Sora',sans-serif;">Metrik Jarak</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Euclidean, Manhattan, Minkowski, Chebyshev, Hamming, Cosine, dan Mahalanobis — rumus lengkap dan panduan pemilihan.</p>
+          <div class="mt-4 text-sky-400 text-sm font-medium">Pelajari &rarr;</div>
+        </a>
+
+        <a href="bobot.html" class="module-card">
+          <div class="icon-box" style="background:rgba(251,191,36,0.15);color:#fbbf24;">03</div>
+          <h3 class="font-bold text-white text-base mb-2" style="font-family:'Sora',sans-serif;">Strategi Pembobotan</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Uniform, Inverse Distance, Gaussian, Rank-based, dan Custom weight — pengaruh terhadap prediksi.</p>
+          <div class="mt-4 text-amber-400 text-sm font-medium">Pelajari &rarr;</div>
+        </a>
+
+        <a href="visualisasi.html" class="module-card">
+          <div class="icon-box" style="background:rgba(52,211,153,0.15);color:#34d399;">04</div>
+          <h3 class="font-bold text-white text-base mb-2" style="font-family:'Sora',sans-serif;">Visualisasi Interaktif</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Tambah titik data, atur K, pilih metrik jarak, lihat decision boundary real-time.</p>
+          <div class="mt-4 text-emerald-400 text-sm font-medium">Coba Sekarang &rarr;</div>
+        </a>
+
+        <a href="implementasi.html" class="module-card">
+          <div class="icon-box" style="background:rgba(251,113,133,0.15);color:#fb7185;">05</div>
+          <h3 class="font-bold text-white text-base mb-2" style="font-family:'Sora',sans-serif;">Implementasi Python</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Bangun KNN dari scratch: load data, split, training, prediksi, sampai evaluasi — tanpa library sklearn KNN.</p>
+          <div class="mt-4 text-rose-400 text-sm font-medium">Lihat Kode &rarr;</div>
+        </a>
+
+        <div class="module-card" style="border-color:rgba(99,102,241,0.25);background:rgba(99,102,241,0.04);cursor:default;">
+          <div class="icon-box" style="background:rgba(167,139,250,0.15);color:#a78bfa;">KNN</div>
+          <h3 class="font-bold text-white text-base mb-2" style="font-family:'Sora',sans-serif;">Ringkasan Konsep</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">KNN adalah algoritma <strong class="text-white">supervised learning</strong> yang mengklasifikasikan data baru berdasarkan K tetangga terdekat dalam ruang fitur.</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="badge b-indigo">Lazy Learning</span>
+            <span class="badge" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);">Non-Parametric</span>
+            <span class="badge" style="background:rgba(52,211,153,0.15);color:#34d399;border:1px solid rgba(52,211,153,0.2);">Instance-Based</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LEARNING OUTCOMES -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 mb-20">
+      <h2 class="font-bold text-white text-xl sm:text-2xl mb-2" style="font-family:'Sora',sans-serif;">Capaian Pembelajaran</h2>
+      <p class="text-slate-400 text-sm mb-8">Yang akan dikuasai setelah menyelesaikan seluruh modul.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="feat-item"><div class="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0"></div><div><div class="text-white font-600 text-sm mb-0.5">Konsep dan Intuisi KNN</div><div class="text-slate-400 text-xs">Cara kerja, intuisi matematis, step-by-step</div></div></div>
+        <div class="feat-item"><div class="w-2 h-2 rounded-full bg-sky-400 mt-1.5 flex-shrink-0"></div><div><div class="text-white font-600 text-sm mb-0.5">7 Metrik Jarak</div><div class="text-slate-400 text-xs">Euclidean, Manhattan, Cosine, Mahalanobis, dll.</div></div></div>
+        <div class="feat-item"><div class="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0"></div><div><div class="text-white font-600 text-sm mb-0.5">Strategi Pembobotan</div><div class="text-slate-400 text-xs">Uniform, Inverse Distance, Gaussian, Rank</div></div></div>
+        <div class="feat-item"><div class="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0"></div><div><div class="text-white font-600 text-sm mb-0.5">Visualisasi Interaktif</div><div class="text-slate-400 text-xs">Lihat KNN bekerja real-time dengan decision boundary</div></div></div>
+        <div class="feat-item"><div class="w-2 h-2 rounded-full bg-rose-400 mt-1.5 flex-shrink-0"></div><div><div class="text-white font-600 text-sm mb-0.5">Implementasi dari Scratch</div><div class="text-slate-400 text-xs">Python murni, load data hingga evaluasi model</div></div></div>
+        <div class="feat-item"><div class="w-2 h-2 rounded-full bg-violet-400 mt-1.5 flex-shrink-0"></div><div><div class="text-white font-600 text-sm mb-0.5">Evaluasi dan Optimasi</div><div class="text-slate-400 text-xs">Cross-validation, Elbow Method, pemilihan K optimal</div></div></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-[#2a2a4a] py-8 text-center">
+    <p class="text-slate-500 text-sm">KNN Learning Hub &mdash; Panduan Komprehensif K-Nearest Neighbors</p>
+  </footer>
+
+</body>
+</html>

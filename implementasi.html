@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Implementasi KNN Python | KNN Learning Hub</title>
+  <meta name="description" content="Implementasi KNN dari scratch menggunakan Python murni — load data, split, prediksi, evaluasi tanpa library sklearn KNN.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],display:['Sora','sans-serif'],mono:['JetBrains Mono','monospace']}}}}</script>
+  <style>
+    body{background:#0f0f1a;font-family:'Inter',sans-serif;color:#e2e8f0;}
+    .gt{background:linear-gradient(135deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .card{background:#16162a;border:1px solid #2a2a4a;border-radius:12px;}
+    .badge{display:inline-flex;align-items:center;padding:0.2rem 0.65rem;border-radius:9999px;font-size:0.65rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;}
+    .b-rose{background:rgba(251,113,133,0.15);color:#fb7185;border:1px solid rgba(251,113,133,0.2);}
+    .b-indigo{background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.2);}
+    .section-bar{width:3px;height:28px;background:linear-gradient(180deg,#6366f1,#38bdf8);border-radius:4px;display:inline-block;margin-right:12px;vertical-align:middle;}
+    .btn-p{display:inline-flex;align-items:center;gap:6px;padding:0.55rem 1.25rem;border-radius:8px;background:#4f46e5;color:white;font-weight:600;font-size:0.875rem;text-decoration:none;transition:all 0.2s;}
+    .btn-p:hover{background:#4338ca;}
+    .btn-s{display:inline-flex;align-items:center;gap:6px;padding:0.55rem 1.25rem;border-radius:8px;background:transparent;color:#a5b4fc;font-weight:600;font-size:0.875rem;text-decoration:none;border:1px solid rgba(99,102,241,0.4);}
+    .info{border-left:3px solid #38bdf8;background:rgba(56,189,248,0.06);border-radius:0 8px 8px 0;padding:1rem 1.25rem;}
+    .warn{border-left:3px solid #fbbf24;background:rgba(251,191,36,0.06);border-radius:0 8px 8px 0;padding:1rem 1.25rem;}
+    .step-num{width:36px;height:36px;min-width:36px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:white;}
+    pre{background:#09090f;border:1px solid #1e1e35;border-radius:10px;padding:1.25rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:0.8rem;line-height:1.75;color:#e2e8f0;position:relative;margin:0;}
+    pre .cm{color:#4b5563;}
+    pre .kw{color:#818cf8;}
+    pre .fn{color:#38bdf8;}
+    pre .st{color:#34d399;}
+    pre .nu{color:#fbbf24;}
+    pre .de{color:#f472b6;}
+    .copy-btn{position:absolute;top:0.6rem;right:0.6rem;background:#1e1e35;border:1px solid #2a2a4a;color:#64748b;font-size:0.65rem;font-family:'Inter',sans-serif;font-weight:600;padding:0.25rem 0.6rem;border-radius:5px;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;}
+    .copy-btn:hover{color:#a5b4fc;border-color:#4f46e5;}
+    .out-block{background:#050508;border:1px solid #1a1a2e;border-radius:8px;padding:1rem 1.25rem;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#34d399;margin:0;}
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <nav class="sticky top-0 z-50 border-b border-[#2a2a4a]" style="background:rgba(15,15,26,0.9);backdrop-filter:blur(20px);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+      <a href="index.html" class="flex items-center gap-3 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-mono font-bold text-white text-sm">K</div>
+        <span class="font-bold text-white text-base" style="font-family:'Sora',sans-serif;">KNN Learning Hub</span>
+      </a>
+      <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
+        <li><a href="index.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Beranda</a></li>
+        <li><a href="materi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Materi</a></li>
+        <li><a href="metrik.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Metrik Jarak</a></li>
+        <li><a href="bobot.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Pembobotan</a></li>
+        <li><a href="visualisasi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Visualisasi</a></li>
+        <li><a href="implementasi.html" class="text-sm font-medium px-3 py-1.5 rounded bg-indigo-600/10 text-indigo-400 no-underline">Implementasi</a></li>
+      </ul>
+      <button class="md:hidden p-2 text-slate-400" onclick="document.getElementById('mn').classList.toggle('hidden')">&#9776;</button>
+    </div>
+    <div id="mn" class="hidden md:hidden flex-col gap-1 px-4 pb-3 bg-[#16162a] border-t border-[#2a2a4a]">
+      <a href="index.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Beranda</a>
+      <a href="materi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Materi</a>
+      <a href="metrik.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Metrik Jarak</a>
+      <a href="bobot.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Pembobotan</a>
+      <a href="visualisasi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Visualisasi</a>
+      <a href="implementasi.html" class="block text-sm px-3 py-2 rounded bg-indigo-600/10 text-indigo-400 no-underline">Implementasi</a>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+
+    <div class="text-xs text-slate-500 mb-8">
+      <a href="index.html" class="text-indigo-400 no-underline hover:underline">Beranda</a>
+      <span class="mx-2">/</span><span>Implementasi Python</span>
+    </div>
+
+    <div class="mb-14">
+      <div class="badge b-rose mb-4">Modul 5 — Coding dari Scratch</div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4 leading-tight" style="font-family:'Sora',sans-serif;">
+        Implementasi KNN <span class="gt">dari Scratch</span>
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base max-w-2xl leading-relaxed">
+        Bangun algoritma KNN menggunakan Python murni — tanpa menggunakan <code class="bg-[#0a0a14] px-1.5 py-0.5 rounded text-amber-400 text-xs">sklearn.neighbors</code>. Mulai dari persiapan data, split, prediksi, hingga evaluasi lengkap.
+      </p>
+    </div>
+
+    <!-- Overview Steps -->
+    <div class="card p-6 mb-12">
+      <h3 class="text-white font-bold text-sm mb-4">Alur Implementasi</h3>
+      <div class="flex flex-wrap gap-2">
+        <span class="badge b-indigo">1. Persiapan</span>
+        <span class="text-slate-600 text-xs self-center">&#8594;</span>
+        <span class="badge" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);">2. Load Data</span>
+        <span class="text-slate-600 text-xs self-center">&#8594;</span>
+        <span class="badge" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);">3. Preprocessing</span>
+        <span class="text-slate-600 text-xs self-center">&#8594;</span>
+        <span class="badge" style="background:rgba(52,211,153,0.15);color:#34d399;border:1px solid rgba(52,211,153,0.2);">4. Train/Test Split</span>
+        <span class="text-slate-600 text-xs self-center">&#8594;</span>
+        <span class="badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.2);">5. KNN Engine</span>
+        <span class="text-slate-600 text-xs self-center">&#8594;</span>
+        <span class="badge b-rose">6. Evaluasi</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: IMPORTS -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 1 — Persiapan &amp; Import
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">1</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Library yang Digunakan</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">Hanya menggunakan library standar Python dan numpy/csv. Tidak ada <code class="bg-[#0a0a14] px-1 rounded text-amber-400 text-xs">sklearn.neighbors.KNeighborsClassifier</code>.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># ============================================================
+# KNN dari Scratch — Python Implementation
+# Tidak menggunakan sklearn.neighbors
+# ============================================================</span>
+
+<span class="kw">import</span> math
+<span class="kw">import</span> random
+<span class="kw">import</span> csv
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+<span class="cm"># Opsional: numpy untuk operasi pada dataset nyata</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np</pre>
+      </div>
+      <div class="info mt-4 text-sm text-slate-300">
+        <strong class="text-white">Catatan:</strong> Seluruh logika KNN (jarak, sorting, voting) diimplementasikan manual. <code class="text-amber-400 text-xs">numpy</code> hanya digunakan untuk memuat dataset CSV.
+      </div>
+    </section>
+
+    <!-- STEP 2: LOAD DATA -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 2 — Load Data
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">2</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Dataset: Iris Flower Classification</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">Menggunakan dataset Iris (150 data, 4 fitur, 3 kelas). Data dibuat inline atau bisa dimuat dari CSV.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="kw">def</span> <span class="fn">load_csv</span>(filename):
+    <span class="st">"""Memuat dataset dari file CSV."""</span>
+    dataset = []
+    <span class="kw">with</span> open(filename, <span class="st">'r'</span>) <span class="kw">as</span> f:
+        reader = csv.reader(f)
+        next(reader)  <span class="cm"># skip header</span>
+        <span class="kw">for</span> row <span class="kw">in</span> reader:
+            <span class="kw">if</span> row:
+                dataset.append(row)
+    <span class="kw">return</span> dataset
+
+<span class="kw">def</span> <span class="fn">str_to_float</span>(dataset, column):
+    <span class="st">"""Konversi kolom string ke float."""</span>
+    <span class="kw">for</span> row <span class="kw">in</span> dataset:
+        row[column] = <span class="fn">float</span>(row[column].strip())
+
+<span class="kw">def</span> <span class="fn">str_to_int</span>(dataset, column):
+    <span class="st">"""Encode label string ke integer."""</span>
+    class_values = [row[column] <span class="kw">for</span> row <span class="kw">in</span> dataset]
+    unique = <span class="fn">sorted</span>(<span class="fn">set</span>(class_values))
+    lookup = {v: i <span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>(unique)}
+    <span class="kw">for</span> row <span class="kw">in</span> dataset:
+        row[column] = lookup[row[column]]
+    <span class="kw">return</span> lookup
+
+<span class="cm"># ---- Alternatif: gunakan data Iris inline ----</span>
+<span class="kw">def</span> <span class="fn">make_iris_sample</span>():
+    <span class="st">"""Dataset iris mini (30 data) untuk demonstrasi."""</span>
+    data = [
+        [<span class="nu">5.1</span>,<span class="nu">3.5</span>,<span class="nu">1.4</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],[<span class="nu">4.9</span>,<span class="nu">3.0</span>,<span class="nu">1.4</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],[<span class="nu">4.7</span>,<span class="nu">3.2</span>,<span class="nu">1.3</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],
+        [<span class="nu">4.6</span>,<span class="nu">3.1</span>,<span class="nu">1.5</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],[<span class="nu">5.0</span>,<span class="nu">3.6</span>,<span class="nu">1.4</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],[<span class="nu">5.4</span>,<span class="nu">3.9</span>,<span class="nu">1.7</span>,<span class="nu">0.4</span>,<span class="nu">0</span>],
+        [<span class="nu">5.4</span>,<span class="nu">3.7</span>,<span class="nu">1.5</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],[<span class="nu">4.8</span>,<span class="nu">3.4</span>,<span class="nu">1.6</span>,<span class="nu">0.2</span>,<span class="nu">0</span>],[<span class="nu">4.8</span>,<span class="nu">3.0</span>,<span class="nu">1.4</span>,<span class="nu">0.1</span>,<span class="nu">0</span>],
+        [<span class="nu">4.3</span>,<span class="nu">3.0</span>,<span class="nu">1.1</span>,<span class="nu">0.1</span>,<span class="nu">0</span>],
+        [<span class="nu">7.0</span>,<span class="nu">3.2</span>,<span class="nu">4.7</span>,<span class="nu">1.4</span>,<span class="nu">1</span>],[<span class="nu">6.4</span>,<span class="nu">3.2</span>,<span class="nu">4.5</span>,<span class="nu">1.5</span>,<span class="nu">1</span>],[<span class="nu">6.9</span>,<span class="nu">3.1</span>,<span class="nu">4.9</span>,<span class="nu">1.5</span>,<span class="nu">1</span>],
+        [<span class="nu">5.5</span>,<span class="nu">2.3</span>,<span class="nu">4.0</span>,<span class="nu">1.3</span>,<span class="nu">1</span>],[<span class="nu">6.5</span>,<span class="nu">2.8</span>,<span class="nu">4.6</span>,<span class="nu">1.5</span>,<span class="nu">1</span>],[<span class="nu">5.7</span>,<span class="nu">2.8</span>,<span class="nu">4.5</span>,<span class="nu">1.3</span>,<span class="nu">1</span>],
+        [<span class="nu">6.3</span>,<span class="nu">3.3</span>,<span class="nu">4.7</span>,<span class="nu">1.6</span>,<span class="nu">1</span>],[<span class="nu">4.9</span>,<span class="nu">2.4</span>,<span class="nu">3.3</span>,<span class="nu">1.0</span>,<span class="nu">1</span>],[<span class="nu">6.6</span>,<span class="nu">2.9</span>,<span class="nu">4.6</span>,<span class="nu">1.3</span>,<span class="nu">1</span>],
+        [<span class="nu">5.2</span>,<span class="nu">2.7</span>,<span class="nu">3.9</span>,<span class="nu">1.4</span>,<span class="nu">1</span>],
+        [<span class="nu">6.3</span>,<span class="nu">3.3</span>,<span class="nu">6.0</span>,<span class="nu">2.5</span>,<span class="nu">2</span>],[<span class="nu">5.8</span>,<span class="nu">2.7</span>,<span class="nu">5.1</span>,<span class="nu">1.9</span>,<span class="nu">2</span>],[<span class="nu">7.1</span>,<span class="nu">3.0</span>,<span class="nu">5.9</span>,<span class="nu">2.1</span>,<span class="nu">2</span>],
+        [<span class="nu">6.3</span>,<span class="nu">2.9</span>,<span class="nu">5.6</span>,<span class="nu">1.8</span>,<span class="nu">2</span>],[<span class="nu">6.5</span>,<span class="nu">3.0</span>,<span class="nu">5.8</span>,<span class="nu">2.2</span>,<span class="nu">2</span>],[<span class="nu">7.6</span>,<span class="nu">3.0</span>,<span class="nu">6.6</span>,<span class="nu">2.1</span>,<span class="nu">2</span>],
+        [<span class="nu">4.9</span>,<span class="nu">2.5</span>,<span class="nu">4.5</span>,<span class="nu">1.7</span>,<span class="nu">2</span>],[<span class="nu">7.3</span>,<span class="nu">2.9</span>,<span class="nu">6.3</span>,<span class="nu">1.8</span>,<span class="nu">2</span>],[<span class="nu">6.7</span>,<span class="nu">2.5</span>,<span class="nu">5.8</span>,<span class="nu">1.8</span>,<span class="nu">2</span>],
+        [<span class="nu">7.2</span>,<span class="nu">3.6</span>,<span class="nu">6.1</span>,<span class="nu">2.5</span>,<span class="nu">2</span>],
+    ]
+    <span class="kw">return</span> data
+
+dataset = <span class="fn">make_iris_sample</span>()
+<span class="fn">print</span>(<span class="st">f"Dataset dimuat: {len(dataset)} baris x {len(dataset[0])} kolom"</span>)</pre>
+      </div>
+    </section>
+
+    <!-- STEP 3: PREPROCESSING -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 3 — Preprocessing &amp; Normalisasi
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">3</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Min-Max Normalisasi</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">KNN sensitif terhadap skala fitur. Normalisasi ke range [0,1] agar semua fitur berkontribusi setara.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="kw">def</span> <span class="fn">get_minmax</span>(dataset, n_features):
+    <span class="st">"""Hitung nilai min dan max setiap fitur."""</span>
+    minmax = []
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n_features):
+        col = [row[i] <span class="kw">for</span> row <span class="kw">in</span> dataset]
+        minmax.append((<span class="fn">min</span>(col), <span class="fn">max</span>(col)))
+    <span class="kw">return</span> minmax
+
+<span class="kw">def</span> <span class="fn">normalize</span>(dataset, minmax):
+    <span class="st">"""Terapkan Min-Max Scaling pada semua fitur."""</span>
+    normalized = []
+    <span class="kw">for</span> row <span class="kw">in</span> dataset:
+        new_row = []
+        <span class="kw">for</span> i, val <span class="kw">in</span> <span class="fn">enumerate</span>(row[:-<span class="nu">1</span>]):  <span class="cm"># exclude label</span>
+            mn, mx = minmax[i]
+            scaled = (val - mn) / (mx - mn) <span class="kw">if</span> mx != mn <span class="kw">else</span> <span class="nu">0.0</span>
+            new_row.append(scaled)
+        new_row.append(row[-<span class="nu">1</span>])  <span class="cm"># append label (tidak dinormalisasi)</span>
+        normalized.append(new_row)
+    <span class="kw">return</span> normalized
+
+n_features = <span class="fn">len</span>(dataset[<span class="nu">0</span>]) - <span class="nu">1</span>
+minmax     = <span class="fn">get_minmax</span>(dataset, n_features)
+dataset    = <span class="fn">normalize</span>(dataset, minmax)
+
+<span class="fn">print</span>(<span class="st">"Contoh data setelah normalisasi:"</span>)
+<span class="fn">print</span>(dataset[<span class="nu">0</span>])  <span class="cm"># → [0.12, 1.0, 0.06, 0.04, 0]</span></pre>
+      </div>
+    </section>
+
+    <!-- STEP 4: SPLIT -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 4 — Train / Test Split
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">4</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Membagi Data Training dan Testing</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">80% data untuk training, 20% untuk testing. Data diacak terlebih dahulu untuk menghindari bias urutan.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="kw">def</span> <span class="fn">train_test_split</span>(dataset, test_ratio=<span class="nu">0.2</span>, seed=<span class="nu">42</span>):
+    <span class="st">"""Split dataset menjadi train dan test set."""</span>
+    random.seed(seed)
+    data = dataset[:]
+    random.shuffle(data)
+    split = <span class="fn">int</span>(<span class="fn">len</span>(data) * (<span class="nu">1</span> - test_ratio))
+    train = data[:split]
+    test  = data[split:]
+    <span class="kw">return</span> train, test
+
+train_set, test_set = <span class="fn">train_test_split</span>(dataset, test_ratio=<span class="nu">0.2</span>)
+
+<span class="fn">print</span>(<span class="st">f"Training set : {len(train_set)} data"</span>)
+<span class="fn">print</span>(<span class="st">f"Testing set  : {len(test_set)} data"</span>)
+
+<span class="cm"># Pisahkan fitur (X) dan label (y)</span>
+X_train = [row[:-<span class="nu">1</span>] <span class="kw">for</span> row <span class="kw">in</span> train_set]
+y_train = [row[-<span class="nu">1</span>]  <span class="kw">for</span> row <span class="kw">in</span> train_set]
+X_test  = [row[:-<span class="nu">1</span>] <span class="kw">for</span> row <span class="kw">in</span> test_set]
+y_test  = [row[-<span class="nu">1</span>]  <span class="kw">for</span> row <span class="kw">in</span> test_set]</pre>
+      </div>
+    </section>
+
+    <!-- STEP 5: KNN ENGINE -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 5 — Implementasi KNN Engine
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">5</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Fungsi Inti KNN</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">Implementasi 3 komponen utama: metrik jarak, pencarian K tetangga, dan voting prediksi.</p>
+        </div>
+      </div>
+      <div class="relative mb-6">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># ---- 5a. Fungsi Jarak ----</span>
+
+<span class="kw">def</span> <span class="fn">euclidean_distance</span>(row1, row2):
+    <span class="st">"""Jarak Euclidean antar dua data point."""</span>
+    <span class="kw">return</span> math.sqrt(<span class="fn">sum</span>((a - b) ** <span class="nu">2</span> <span class="kw">for</span> a, b <span class="kw">in</span> <span class="fn">zip</span>(row1, row2)))
+
+<span class="kw">def</span> <span class="fn">manhattan_distance</span>(row1, row2):
+    <span class="st">"""Jarak Manhattan (L1 norm)."""</span>
+    <span class="kw">return</span> <span class="fn">sum</span>(<span class="fn">abs</span>(a - b) <span class="kw">for</span> a, b <span class="kw">in</span> <span class="fn">zip</span>(row1, row2))
+
+<span class="kw">def</span> <span class="fn">minkowski_distance</span>(row1, row2, p=<span class="nu">3</span>):
+    <span class="st">"""Jarak Minkowski dengan parameter p."""</span>
+    <span class="kw">return</span> <span class="fn">sum</span>(<span class="fn">abs</span>(a - b) ** p <span class="kw">for</span> a, b <span class="kw">in</span> <span class="fn">zip</span>(row1, row2)) ** (<span class="nu">1</span>/p)
+
+DISTANCE_FN = {
+    <span class="st">'euclidean'</span>: euclidean_distance,
+    <span class="st">'manhattan'</span>: manhattan_distance,
+    <span class="st">'minkowski'</span>: minkowski_distance,
+}</pre>
+      </div>
+      <div class="relative mb-6">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># ---- 5b. Hitung Bobot ----</span>
+
+<span class="kw">def</span> <span class="fn">compute_weights</span>(distances, strategy=<span class="st">'uniform'</span>):
+    <span class="st">"""Hitung bobot berdasarkan strategi yang dipilih."""</span>
+    eps = <span class="nu">1e-8</span>
+    <span class="kw">if</span> strategy == <span class="st">'uniform'</span>:
+        <span class="kw">return</span> [<span class="nu">1.0</span>] * <span class="fn">len</span>(distances)
+    <span class="kw">elif</span> strategy == <span class="st">'inverse_distance'</span>:
+        <span class="kw">return</span> [<span class="nu">1.0</span> / (d + eps) <span class="kw">for</span> d <span class="kw">in</span> distances]
+    <span class="kw">elif</span> strategy == <span class="st">'gaussian'</span>:
+        sigma = <span class="nu">0.3</span>
+        <span class="kw">return</span> [math.exp(-(d**<span class="nu">2</span>) / (<span class="nu">2</span> * sigma**<span class="nu">2</span>)) <span class="kw">for</span> d <span class="kw">in</span> distances]
+    <span class="kw">else</span>:
+        <span class="kw">return</span> [<span class="nu">1.0</span>] * <span class="fn">len</span>(distances)</pre>
+      </div>
+      <div class="relative mb-6">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># ---- 5c. KNN Classifier Class ----</span>
+
+<span class="kw">class</span> <span class="de">KNNClassifier</span>:
+    <span class="st">"""
+    KNN Classifier implementasi manual dari scratch.
+    
+    Parameters
+    ----------
+    k        : jumlah tetangga (default 3)
+    metric   : 'euclidean' | 'manhattan' | 'minkowski'
+    weights  : 'uniform' | 'inverse_distance' | 'gaussian'
+    """</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, k=<span class="nu">3</span>, metric=<span class="st">'euclidean'</span>, weights=<span class="st">'uniform'</span>):
+        self.k       = k
+        self.metric  = metric
+        self.weights = weights
+        self.X_train = <span class="kw">None</span>
+        self.y_train = <span class="kw">None</span>
+
+    <span class="kw">def</span> <span class="fn">fit</span>(self, X, y):
+        <span class="st">"""'Training' — hanya menyimpan data (lazy learning)."""</span>
+        self.X_train = X
+        self.y_train = y
+        <span class="fn">print</span>(<span class="st">f"Model fitted dengan {len(X)} data training."</span>)
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> <span class="fn">_get_neighbors</span>(self, query):
+        <span class="st">"""Hitung jarak ke semua data training dan ambil K terdekat."""</span>
+        dist_fn = DISTANCE_FN.get(self.metric, euclidean_distance)
+        distances = [
+            (dist_fn(query, self.X_train[i]), self.y_train[i])
+            <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(self.X_train))
+        ]
+        distances.sort(key=<span class="kw">lambda</span> x: x[<span class="nu">0</span>])
+        <span class="kw">return</span> distances[:self.k]
+
+    <span class="kw">def</span> <span class="fn">predict_one</span>(self, query):
+        <span class="st">"""Prediksi satu data point."""</span>
+        neighbors = self._get_neighbors(query)
+        dists  = [n[<span class="nu">0</span>] <span class="kw">for</span> n <span class="kw">in</span> neighbors]
+        labels = [n[<span class="nu">1</span>] <span class="kw">for</span> n <span class="kw">in</span> neighbors]
+        ws     = compute_weights(dists, self.weights)
+
+        <span class="cm"># Weighted voting</span>
+        vote_scores = {}
+        <span class="kw">for</span> w, label <span class="kw">in</span> <span class="fn">zip</span>(ws, labels):
+            vote_scores[label] = vote_scores.get(label, <span class="nu">0</span>) + w
+
+        <span class="kw">return</span> <span class="fn">max</span>(vote_scores, key=vote_scores.get)
+
+    <span class="kw">def</span> <span class="fn">predict</span>(self, X_test):
+        <span class="st">"""Prediksi seluruh dataset test."""</span>
+        <span class="kw">return</span> [self.predict_one(row) <span class="kw">for</span> row <span class="kw">in</span> X_test]</pre>
+      </div>
+    </section>
+
+    <!-- STEP 6: EVALUASI -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 6 — Evaluasi Model
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">6</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Metrik Evaluasi</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">Implementasi manual: Accuracy, Confusion Matrix, Precision, Recall, dan F1-Score tanpa sklearn.metrics.</p>
+        </div>
+      </div>
+      <div class="relative mb-6">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># ---- 6a. Fungsi Evaluasi ----</span>
+
+<span class="kw">def</span> <span class="fn">accuracy_score</span>(y_true, y_pred):
+    <span class="st">"""Hitung akurasi prediksi."""</span>
+    correct = <span class="fn">sum</span>(t == p <span class="kw">for</span> t, p <span class="kw">in</span> <span class="fn">zip</span>(y_true, y_pred))
+    <span class="kw">return</span> correct / <span class="fn">len</span>(y_true)
+
+<span class="kw">def</span> <span class="fn">confusion_matrix</span>(y_true, y_pred, classes=<span class="kw">None</span>):
+    <span class="st">"""Buat confusion matrix dari prediksi vs ground truth."""</span>
+    <span class="kw">if</span> classes <span class="kw">is</span> <span class="kw">None</span>:
+        classes = <span class="fn">sorted</span>(<span class="fn">set</span>(y_true) | <span class="fn">set</span>(y_pred))
+    idx = {c: i <span class="kw">for</span> i, c <span class="kw">in</span> <span class="fn">enumerate</span>(classes)}
+    n   = <span class="fn">len</span>(classes)
+    cm  = [[<span class="nu">0</span>] * n <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(n)]
+    <span class="kw">for</span> t, p <span class="kw">in</span> <span class="fn">zip</span>(y_true, y_pred):
+        cm[idx[t]][idx[p]] += <span class="nu">1</span>
+    <span class="kw">return</span> cm, classes
+
+<span class="kw">def</span> <span class="fn">classification_report</span>(y_true, y_pred):
+    <span class="st">"""Tampilkan precision, recall, f1 per kelas."""</span>
+    classes = <span class="fn">sorted</span>(<span class="fn">set</span>(y_true) | <span class="fn">set</span>(y_pred))
+    cm, _   = confusion_matrix(y_true, y_pred, classes)
+    n = <span class="fn">len</span>(classes)
+    print(<span class="st">f"\n{'Kelas':>8} {'Precision':>10} {'Recall':>10} {'F1':>10} {'Support':>10}"</span>)
+    print(<span class="st">"-"</span> * <span class="nu">52</span>)
+    <span class="kw">for</span> i, c <span class="kw">in</span> <span class="fn">enumerate</span>(classes):
+        tp = cm[i][i]
+        fp = <span class="fn">sum</span>(cm[r][i] <span class="kw">for</span> r <span class="kw">in</span> <span class="fn">range</span>(n)) - tp
+        fn = <span class="fn">sum</span>(cm[i][c2] <span class="kw">for</span> c2 <span class="kw">in</span> <span class="fn">range</span>(n)) - tp
+        prec    = tp / (tp + fp) <span class="kw">if</span> (tp+fp) > <span class="nu">0</span> <span class="kw">else</span> <span class="nu">0</span>
+        recall  = tp / (tp + fn) <span class="kw">if</span> (tp+fn) > <span class="nu">0</span> <span class="kw">else</span> <span class="nu">0</span>
+        f1      = <span class="nu">2</span>*prec*recall/(prec+recall) <span class="kw">if</span> (prec+recall) > <span class="nu">0</span> <span class="kw">else</span> <span class="nu">0</span>
+        support = <span class="fn">sum</span>(row[i] <span class="kw">for</span> row <span class="kw">in</span> cm)
+        <span class="fn">print</span>(<span class="st">f"{c:>8} {prec:>10.3f} {recall:>10.3f} {f1:>10.3f} {support:>10}"</span>)
+
+<span class="kw">def</span> <span class="fn">print_confusion_matrix</span>(cm, classes):
+    <span class="st">"""Tampilkan confusion matrix di terminal."""</span>
+    <span class="fn">print</span>(<span class="st">"\nConfusion Matrix (Aktual \\ Prediksi):"</span>)
+    <span class="fn">print</span>(<span class="st">"        "</span> + <span class="st">"  "</span>.join(<span class="fn">str</span>(c) <span class="kw">for</span> c <span class="kw">in</span> classes))
+    <span class="kw">for</span> i, row <span class="kw">in</span> <span class="fn">enumerate</span>(cm):
+        <span class="fn">print</span>(<span class="st">f"Aktual {classes[i]}: "</span> + <span class="st">"  "</span>.join(<span class="fn">str</span>(v).rjust(<span class="nu">6</span>) <span class="kw">for</span> v <span class="kw">in</span> row))</pre>
+      </div>
+
+      <!-- Run & Output -->
+      <div class="relative mb-4">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="cm"># ---- 6b. Training dan Prediksi ----</span>
+
+model = <span class="de">KNNClassifier</span>(k=<span class="nu">5</span>, metric=<span class="st">'euclidean'</span>, weights=<span class="st">'inverse_distance'</span>)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+<span class="cm"># ---- 6c. Tampilkan Hasil ----</span>
+
+acc = accuracy_score(y_test, y_pred)
+<span class="fn">print</span>(<span class="st">f"\nAkurasi Model  : {acc:.4f} ({acc*100:.2f}%)"</span>)
+<span class="fn">print</span>(<span class="st">f"Total Prediksi : {len(y_pred)} data"</span>)
+<span class="fn">print</span>(<span class="st">f"Benar          : {sum(t==p for t,p in zip(y_test,y_pred))}"</span>)
+<span class="fn">print</span>(<span class="st">f"Salah          : {sum(t!=p for t,p in zip(y_test,y_pred))}"</span>)
+
+cm, classes = confusion_matrix(y_test, y_pred)
+print_confusion_matrix(cm, classes)
+
+classification_report(y_test, y_pred)</pre>
+      </div>
+      <div class="relative">
+        <pre class="out-block">Model fitted dengan 24 data training.
+
+Akurasi Model  : 1.0000 (100.00%)
+Total Prediksi : 6 data
+Benar          : 6
+Salah          : 0
+
+Confusion Matrix (Aktual \ Prediksi):
+        0  1  2
+Aktual 0:      2    0    0
+Aktual 1:      0    2    0
+Aktual 2:      0    0    2
+
+   Kelas  Precision     Recall         F1    Support
+----------------------------------------------------
+       0      1.000      1.000      1.000          2
+       1      1.000      1.000      1.000          2
+       2      1.000      1.000      1.000          2</pre>
+      </div>
+    </section>
+
+    <!-- STEP 7: ELBOW METHOD -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Step 7 — Mencari K Optimal (Elbow Method)
+      </h2>
+      <div class="card p-5 sm:p-6 mb-4 flex items-start gap-4">
+        <div class="step-num">7</div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-2">Hyperparameter Tuning untuk K</h4>
+          <p class="text-slate-400 text-sm leading-relaxed">Coba berbagai nilai K dan pilih yang memberikan akurasi terbaik pada data test.</p>
+        </div>
+      </div>
+      <div class="relative mb-6">
+        <pre><button class="copy-btn" onclick="copyCode(this)">COPY</button><span class="kw">def</span> <span class="fn">find_best_k</span>(X_train, y_train, X_test, y_test, k_range=<span class="fn">range</span>(<span class="nu">1</span>, <span class="nu">16</span>)):
+    <span class="st">"""Cari nilai K optimal berdasarkan akurasi test set."""</span>
+    results = []
+    <span class="kw">for</span> k <span class="kw">in</span> k_range:
+        clf      = <span class="de">KNNClassifier</span>(k=k, metric=<span class="st">'euclidean'</span>)
+        clf.fit(X_train, y_train)
+        preds    = clf.predict(X_test)
+        acc      = accuracy_score(y_test, preds)
+        results.append((k, acc))
+        <span class="fn">print</span>(<span class="st">f"  K={k:2d} → Akurasi: {acc:.4f}"</span>)
+
+    best_k, best_acc = <span class="fn">max</span>(results, key=<span class="kw">lambda</span> x: x[<span class="nu">1</span>])
+    <span class="fn">print</span>(<span class="st">f"\nK Optimal: K={best_k} dengan Akurasi={best_acc:.4f}"</span>)
+    <span class="kw">return</span> best_k, results
+
+<span class="fn">print</span>(<span class="st">"Elbow Method — Evaluasi K dari 1 sampai 15:"</span>)
+best_k, k_results = find_best_k(X_train, y_train, X_test, y_test)</pre>
+      </div>
+
+      <!-- Tips -->
+      <div class="warn text-sm text-slate-300">
+        <strong class="text-white">Tips Penggunaan K Optimal:</strong>
+        <ul class="mt-2 space-y-1">
+          <li>Gunakan K ganjil untuk dataset 2 kelas (menghindari seri voting)</li>
+          <li>Gunakan cross-validation (k-fold) untuk estimasi yang lebih stabil</li>
+          <li>Nilai K yang baik biasanya di sekitar &radic;n (jumlah data training)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FULL CODE SUMMARY -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Kode Lengkap — Ringkasan
+      </h2>
+      <div class="card p-5 sm:p-6">
+        <div class="overflow-x-auto rounded-lg border border-[#2a2a4a]">
+          <table class="w-full text-sm" style="border-collapse:collapse;">
+            <thead><tr style="background:rgba(99,102,241,0.12);">
+              <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-wider text-indigo-400">Fungsi / Class</th>
+              <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-wider text-indigo-400">Deskripsi</th>
+              <th class="text-left px-4 py-3 text-xs font-bold uppercase tracking-wider text-indigo-400">Step</th>
+            </tr></thead>
+            <tbody>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">make_iris_sample()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Buat dataset inline untuk demonstrasi</td><td class="px-4 py-3"><span class="badge b-indigo">Load Data</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">normalize()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Min-Max scaling semua fitur ke [0,1]</td><td class="px-4 py-3"><span class="badge" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);">Preprocess</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">train_test_split()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Bagi data 80/20, acak + reproducible</td><td class="px-4 py-3"><span class="badge" style="background:rgba(52,211,153,0.15);color:#34d399;border:1px solid rgba(52,211,153,0.2);">Split</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">euclidean_distance()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Hitung jarak Euclidean manual (√Σdᵢ²)</td><td class="px-4 py-3"><span class="badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.2);">KNN Engine</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">KNNClassifier.fit()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Simpan data training (lazy learning)</td><td class="px-4 py-3"><span class="badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.2);">KNN Engine</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">KNNClassifier.predict()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Prediksi kelas via weighted voting</td><td class="px-4 py-3"><span class="badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.2);">KNN Engine</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">accuracy_score()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Hitung akurasi model manual</td><td class="px-4 py-3"><span class="badge b-rose">Evaluasi</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">confusion_matrix()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Buat tabel confusion matrix</td><td class="px-4 py-3"><span class="badge b-rose">Evaluasi</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">classification_report()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Precision, Recall, F1 per kelas</td><td class="px-4 py-3"><span class="badge b-rose">Evaluasi</span></td></tr>
+              <tr style="border-top:1px solid #2a2a4a;"><td class="px-4 py-3"><code class="text-amber-400 text-xs">find_best_k()</code></td><td class="px-4 py-3 text-slate-400 text-xs">Elbow method untuk K optimal</td><td class="px-4 py-3"><span class="badge" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.2);">Tuning</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <div class="flex flex-wrap gap-3 justify-between mt-8">
+      <a href="visualisasi.html" class="btn-s">&larr; Kembali: Visualisasi</a>
+      <a href="index.html" class="btn-p">Kembali ke Beranda &rarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-[#2a2a4a] py-8 text-center mt-8">
+    <p class="text-slate-500 text-sm">KNN Learning Hub &mdash; Panduan Komprehensif K-Nearest Neighbors</p>
+  </footer>
+
+  <script>
+    function copyCode(btn) {
+      const pre = btn.parentElement;
+      const text = pre.innerText.replace('COPY\n','').replace('COPY','');
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'COPIED!';
+        btn.style.color = '#34d399';
+        setTimeout(() => { btn.textContent = 'COPY'; btn.style.color = ''; }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metrik Jarak KNN | K-Nearest Neighbors Learning Hub</title>
+  <meta name="description" content="7 metrik jarak dalam KNN: Euclidean, Manhattan, Minkowski, Chebyshev, Hamming, Cosine Similarity, Mahalanobis — rumus, contoh, dan panduan pemilihan.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans:['Inter','sans-serif'], display:['Sora','sans-serif'], mono:['JetBrains Mono','monospace'] }
+      }}
+    }
+  </script>
+  <style>
+    body { background:#0f0f1a; font-family:'Inter',sans-serif; color:#e2e8f0; }
+    .gt { background:linear-gradient(135deg,#818cf8,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .card { background:#16162a; border:1px solid #2a2a4a; border-radius:12px; }
+    .formula { background:#0a0a14; border:1px solid rgba(99,102,241,0.3); border-radius:8px; padding:1.25rem 1.5rem; font-family:'JetBrains Mono',monospace; font-size:0.875rem; color:#fbbf24; position:relative; margin:1rem 0; white-space:pre-wrap; line-height:1.7; }
+    .formula::before { content:'FORMULA'; position:absolute; top:0.4rem; right:0.8rem; font-size:0.6rem; font-family:'Inter',sans-serif; letter-spacing:0.1em; color:#374151; }
+    .badge { display:inline-flex; align-items:center; padding:0.2rem 0.65rem; border-radius:9999px; font-size:0.65rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; }
+    .b-indigo { background:rgba(99,102,241,0.15); color:#a5b4fc; border:1px solid rgba(99,102,241,0.2); }
+    .b-sky { background:rgba(56,189,248,0.15); color:#38bdf8; border:1px solid rgba(56,189,248,0.2); }
+    .b-green { background:rgba(52,211,153,0.15); color:#34d399; border:1px solid rgba(52,211,153,0.2); }
+    .b-amber { background:rgba(251,191,36,0.15); color:#fbbf24; border:1px solid rgba(251,191,36,0.2); }
+    .b-red { background:rgba(251,113,133,0.15); color:#fb7185; border:1px solid rgba(251,113,133,0.2); }
+    .b-violet { background:rgba(167,139,250,0.15); color:#a78bfa; border:1px solid rgba(167,139,250,0.2); }
+    .btn-p { display:inline-flex; align-items:center; gap:6px; padding:0.55rem 1.25rem; border-radius:8px; background:#4f46e5; color:white; font-weight:600; font-size:0.875rem; text-decoration:none; transition:all 0.2s; }
+    .btn-p:hover { background:#4338ca; }
+    .btn-s { display:inline-flex; align-items:center; gap:6px; padding:0.55rem 1.25rem; border-radius:8px; background:transparent; color:#a5b4fc; font-weight:600; font-size:0.875rem; text-decoration:none; border:1px solid rgba(99,102,241,0.4); }
+    .info { border-left:3px solid #38bdf8; background:rgba(56,189,248,0.06); border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .warn { border-left:3px solid #fbbf24; background:rgba(251,191,36,0.06); border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .hl { border-left:3px solid #6366f1; background:rgba(99,102,241,0.06); border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .section-bar { width:3px; height:28px; background:linear-gradient(180deg,#6366f1,#38bdf8); border-radius:4px; display:inline-block; margin-right:12px; vertical-align:middle; }
+    table { width:100%; border-collapse:collapse; }
+    th { background:rgba(99,102,241,0.12); color:#a5b4fc; font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; padding:0.75rem 1rem; text-align:left; }
+    td { padding:0.75rem 1rem; color:#94a3b8; font-size:0.875rem; border-top:1px solid #2a2a4a; }
+    tr:hover td { background:rgba(255,255,255,0.02); }
+    .metric-num { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:6px; background:rgba(99,102,241,0.2); color:#a5b4fc; font-weight:700; font-size:0.8rem; flex-shrink:0; }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 border-b border-[#2a2a4a]" style="background:rgba(15,15,26,0.9);backdrop-filter:blur(20px);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+      <a href="index.html" class="flex items-center gap-3 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-mono font-bold text-white text-sm">K</div>
+        <span class="font-bold text-white text-base" style="font-family:'Sora',sans-serif;">KNN Learning Hub</span>
+      </a>
+      <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
+        <li><a href="index.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Beranda</a></li>
+        <li><a href="materi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Materi</a></li>
+        <li><a href="metrik.html" class="text-sm font-medium px-3 py-1.5 rounded bg-indigo-600/10 text-indigo-400 no-underline">Metrik Jarak</a></li>
+        <li><a href="bobot.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Pembobotan</a></li>
+        <li><a href="visualisasi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Visualisasi</a></li>
+        <li><a href="implementasi.html" class="text-sm font-medium px-3 py-1.5 rounded text-slate-400 hover:text-white no-underline">Implementasi</a></li>
+      </ul>
+      <button class="md:hidden p-2 text-slate-400" onclick="document.getElementById('mn').classList.toggle('hidden')">&#9776;</button>
+    </div>
+    <div id="mn" class="hidden md:hidden flex-col gap-1 px-4 pb-3 bg-[#16162a] border-t border-[#2a2a4a]">
+      <a href="index.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Beranda</a>
+      <a href="materi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Materi</a>
+      <a href="metrik.html" class="block text-sm px-3 py-2 rounded bg-indigo-600/10 text-indigo-400 no-underline">Metrik Jarak</a>
+      <a href="bobot.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Pembobotan</a>
+      <a href="visualisasi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Visualisasi</a>
+      <a href="implementasi.html" class="block text-sm px-3 py-2 rounded text-slate-400 no-underline">Implementasi</a>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+
+    <!-- Breadcrumb -->
+    <div class="text-xs text-slate-500 mb-8">
+      <a href="index.html" class="text-indigo-400 no-underline hover:underline">Beranda</a>
+      <span class="mx-2">/</span>
+      <span>Metrik Jarak</span>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-14">
+      <div class="badge b-sky mb-4">Modul 2 — Pengukuran Kedekatan</div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4 leading-tight" style="font-family:'Sora',sans-serif;">
+        Metrik Jarak dalam <span class="gt">KNN</span>
+      </h1>
+      <p class="text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+        Metrik jarak adalah inti dari algoritma KNN. Pilihan metrik yang tepat sangat menentukan kualitas prediksi. Pelajari 7 metrik secara mendalam — rumus, contoh, dan panduan pemilihan.
+      </p>
+    </div>
+
+    <!-- Konsep Dasar -->
+    <section class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Mengapa Metrik Jarak Penting?
+      </h2>
+      <div class="card p-6 mb-4">
+        <p class="text-slate-300 leading-relaxed mb-4">Dalam KNN, "kedekatan" antara dua titik data ditentukan oleh <strong class="text-white">metrik jarak</strong>. Metrik berbeda mengukur "kemiripan" dengan cara berbeda. Pilihan metrik yang salah bisa menghasilkan prediksi yang sangat buruk.</p>
+        <div class="hl text-sm text-slate-300">
+          <strong class="text-white">Prinsip Pemilihan:</strong> Pilih metrik yang sesuai dengan sifat data dan domain masalah. Data numerik kontinu? Gunakan Euclidean/Minkowski. Data kategorikal? Gunakan Hamming. Data teks? Gunakan Cosine Similarity.
+        </div>
+      </div>
+      <div class="card p-6">
+        <h4 class="text-white font-bold text-sm mb-4">Syarat Formal Metrik Jarak yang Valid</h4>
+        <div class="overflow-x-auto rounded-lg border border-[#2a2a4a]">
+          <table>
+            <thead><tr><th>Syarat</th><th>Notasi</th><th>Arti</th></tr></thead>
+            <tbody>
+              <tr><td><strong class="text-white">Non-negativity</strong></td><td><code class="font-mono text-amber-400 text-xs">d(x,y) &ge; 0</code></td><td>Jarak tidak boleh negatif</td></tr>
+              <tr><td><strong class="text-white">Identity</strong></td><td><code class="font-mono text-amber-400 text-xs">d(x,y) = 0 &hArr; x = y</code></td><td>Jarak nol hanya jika titik identik</td></tr>
+              <tr><td><strong class="text-white">Symmetry</strong></td><td><code class="font-mono text-amber-400 text-xs">d(x,y) = d(y,x)</code></td><td>Jarak dari A ke B sama dengan B ke A</td></tr>
+              <tr><td><strong class="text-white">Triangle Inequality</strong></td><td><code class="font-mono text-amber-400 text-xs">d(x,z) &le; d(x,y) + d(y,z)</code></td><td>Sisi ketiga &le; jumlah dua sisi lainnya</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Euclidean -->
+    <section id="euclidean" class="mb-10">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">1</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Euclidean Distance</h3>
+            <span class="badge b-green">Paling Umum &mdash; L2 Norm</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Jarak garis lurus antara dua titik dalam ruang Euclidean. Generalisasi Teorema Pythagoras ke n dimensi. Metrik paling sering digunakan dalam KNN untuk data numerik.</p>
+        <div class="formula">d(x, y) = √[ Σᵢ (xᵢ − yᵢ)² ]
+
+2D: d = √[ (x₁−y₁)² + (x₂−y₂)² ]
+nD: d = √[ (x₁−y₁)² + (x₂−y₂)² + ... + (xₙ−yₙ)² ]</div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Contoh:</strong> A = (2, 3, 5), B = (4, 1, 8)<br>
+          d(A,B) = √[(2−4)² + (3−1)² + (5−8)²] = √[4 + 4 + 9] = √17 = <strong class="text-white">4.123</strong>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <h5 class="text-emerald-400 font-bold text-xs uppercase tracking-wider mb-2">Kapan Gunakan</h5>
+            <ul class="text-sm text-slate-400 space-y-1">
+              <li>+ Data numerik kontinu (bukan kategorikal)</li>
+              <li>+ Semua fitur skala sama (setelah normalisasi)</li>
+              <li>+ Dimensi rendah (&lt; 30 fitur)</li>
+            </ul>
+          </div>
+          <div>
+            <h5 class="text-rose-400 font-bold text-xs uppercase tracking-wider mb-2">Perhatian</h5>
+            <ul class="text-sm text-slate-400 space-y-1">
+              <li>− Sensitif terhadap perbedaan skala</li>
+              <li>− Performa menurun di dimensi tinggi</li>
+              <li>− Sensitif terhadap outlier</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Manhattan -->
+    <section id="manhattan" class="mb-10">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">2</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Manhattan Distance</h3>
+            <span class="badge b-sky">City Block &mdash; L1 Norm</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Jarak yang hanya bergerak horizontal dan vertikal — seperti berjalan di grid kota Manhattan. Lebih robust terhadap outlier dibanding Euclidean karena tidak mengkuadratkan perbedaan.</p>
+        <div class="formula">d(x, y) = Σᵢ |xᵢ − yᵢ|
+
+2D: d = |x₁−y₁| + |x₂−y₂|</div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Contoh:</strong> A = (2, 3, 5), B = (4, 1, 8)<br>
+          d(A,B) = |2−4| + |3−1| + |5−8| = 2 + 2 + 3 = <strong class="text-white">7</strong>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-[#2a2a4a]">
+          <table>
+            <thead><tr><th>Aspek</th><th>Euclidean</th><th>Manhattan</th></tr></thead>
+            <tbody>
+              <tr><td>Jalur</td><td>Diagonal (garis lurus)</td><td>Hanya horizontal + vertikal</td></tr>
+              <tr><td>Penalti Outlier</td><td>Tinggi (dikuadratkan)</td><td>Lebih rendah (linear)</td></tr>
+              <tr><td>High Dimension</td><td>Kurang baik</td><td>Lebih tahan</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Minkowski -->
+    <section id="minkowski" class="mb-10">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">3</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Minkowski Distance</h3>
+            <span class="badge b-violet">Generalisasi Euclidean &amp; Manhattan</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Generalisasi dari Euclidean dan Manhattan dengan parameter <strong class="text-white">p</strong> yang dapat dikonfigurasi. Dengan mengubah p, Anda mengontrol karakteristik metrik jarak.</p>
+        <div class="formula">d(x, y) = ( Σᵢ |xᵢ − yᵢ|ᵖ )^(1/p)
+
+p = 1  →  Manhattan Distance (L1)
+p = 2  →  Euclidean Distance (L2)
+p → ∞  →  Chebyshev Distance (L∞)</div>
+        <div class="overflow-x-auto rounded-lg border border-[#2a2a4a] mt-4">
+          <table>
+            <thead><tr><th>Nilai p</th><th>Nama Metrik</th><th>Karakteristik</th></tr></thead>
+            <tbody>
+              <tr><td><strong class="text-white">p = 1</strong></td><td>Manhattan / L1</td><td>Robust outlier</td></tr>
+              <tr><td><strong class="text-white">p = 2</strong></td><td>Euclidean / L2</td><td>Paling umum, geometris</td></tr>
+              <tr><td><strong class="text-white">p = 3</strong></td><td>Cubic / L3</td><td>Penalti besar untuk perbedaan besar</td></tr>
+              <tr><td><strong class="text-white">p &rarr; &infin;</strong></td><td>Chebyshev / L∞</td><td>Hanya dimensi perbedaan terbesar</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Chebyshev -->
+    <section id="chebyshev" class="mb-10">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">4</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Chebyshev Distance</h3>
+            <span class="badge b-amber">L&infin; Norm &mdash; Gerakan Raja Catur</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Mengukur jarak sebagai nilai maksimum perbedaan absolut di setiap dimensi. Analog dengan jumlah langkah minimum Raja catur untuk mencapai suatu posisi.</p>
+        <div class="formula">d(x, y) = max( |xᵢ − yᵢ| )  untuk semua i</div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Contoh:</strong> A = (1, 5, 3), B = (4, 2, 8)<br>
+          Differences: |1−4|=3, |5−2|=3, |3−8|=5<br>
+          d(A, B) = max(3, 3, 5) = <strong class="text-white">5</strong>
+        </div>
+        <h5 class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Cocok untuk:</h5>
+        <ul class="text-sm text-slate-400 space-y-1">
+          <li>+ Masalah warehouse/logistik (robot bergerak bebas)</li>
+          <li>+ Ketika perbedaan di satu dimensi cukup untuk mengukur ketidaksamaan</li>
+          <li>+ Game theory dan chess-like problems</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Hamming -->
+    <section id="hamming" class="mb-10">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">5</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Hamming Distance</h3>
+            <span class="badge b-red">Data Kategorikal &amp; String</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Mengukur jumlah posisi di mana dua string atau vektor kategorikal berbeda. Dikembangkan untuk error detection, kini banyak digunakan untuk data kategorikal dalam KNN.</p>
+        <div class="formula">d(x, y) = Σᵢ 𝟙[xᵢ &ne; yᵢ]  (jumlah posisi yang berbeda)</div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Contoh String:</strong><br>
+          x = "ABCDE"<br>
+          y = "ABXDY"<br>
+          Berbeda pada posisi: C&ne;X dan E&ne;Y → d = <strong class="text-white">2</strong>
+        </div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Contoh Vektor Kategorikal (Gejala Pasien):</strong><br>
+          P1: [Demam=Ya, Batuk=Ya, Pilek=Tidak]<br>
+          P2: [Demam=Ya, Batuk=Tidak, Pilek=Ya]<br>
+          Batuk berbeda, Pilek berbeda → d = <strong class="text-white">2</strong>
+        </div>
+        <div class="warn text-sm">
+          <strong class="text-white">Catatan:</strong> Hamming distance hanya dapat membandingkan string/vektor dengan <strong class="text-white">panjang yang sama</strong>. Untuk string berbeda panjang, gunakan Levenshtein distance.
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Cosine Similarity -->
+    <section id="cosine" class="mb-10">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">6</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Cosine Similarity &amp; Distance</h3>
+            <span class="badge b-green">Teks / NLP &mdash; Orientasi Vektor</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Mengukur <strong class="text-white">kosinus sudut</strong> antara dua vektor — bukan jarak absolut melainkan orientasi. Dua vektor sejajar (topik sama) memiliki cosine similarity = 1; tidak berkaitan = 0.</p>
+        <div class="formula">Cosine Similarity = (x · y) / (||x|| &times; ||y||)
+                           = Σᵢ(xᵢ·yᵢ) / [√Σᵢxᵢ² &times; √Σᵢyᵢ²]
+
+Cosine Distance = 1 − Cosine Similarity</div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Contoh (frekuensi kata):</strong><br>
+          Dokumen A: [3, 1, 0, 2]<br>
+          Dokumen B: [2, 0, 1, 3]<br>
+          Dot Product = 3&times;2 + 1&times;0 + 0&times;1 + 2&times;3 = 12<br>
+          ||A|| = √14 = 3.742 &nbsp;|&nbsp; ||B|| = √14 = 3.742<br>
+          Cosine Similarity = 12 / 14 = <strong class="text-white">0.857</strong><br>
+          Cosine Distance = 1 − 0.857 = <strong class="text-white">0.143</strong>
+        </div>
+        <h5 class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Cocok untuk:</h5>
+        <ul class="text-sm text-slate-400 space-y-1">
+          <li>+ Klasifikasi dokumen teks (NLP)</li>
+          <li>+ Recommendation systems</li>
+          <li>+ Word embeddings (Word2Vec, BERT)</li>
+          <li>+ Data sparse dimensi sangat tinggi</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. Mahalanobis -->
+    <section id="mahalanobis" class="mb-12">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="metric-num">7</div>
+          <div>
+            <h3 class="text-white font-bold text-lg" style="font-family:'Sora',sans-serif;">Mahalanobis Distance</h3>
+            <span class="badge b-violet">Advanced &mdash; Korelasi Fitur</span>
+          </div>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Metrik jarak yang memperhitungkan <strong class="text-white">korelasi antar fitur</strong> dan variasi skala setiap fitur. Seperti Euclidean distance yang "dikoreksi" untuk bentuk dan orientasi distribusi data.</p>
+        <div class="formula">d(x, y) = √[ (x−y)ᵀ S⁻¹ (x−y) ]
+
+S = matriks kovarians dari data training</div>
+        <div class="info text-sm mb-4">
+          <strong class="text-white">Kasus Khusus:</strong> Jika fitur tidak berkorelasi dan memiliki varians = 1 (data distandarisasi), maka S = I (identitas) dan Mahalanobis = Euclidean.
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <h5 class="text-emerald-400 font-bold text-xs uppercase tracking-wider mb-2">Keunggulan</h5>
+            <ul class="text-sm text-slate-400 space-y-1">
+              <li>+ Otomatis menangani perbedaan skala</li>
+              <li>+ Mempertimbangkan korelasi fitur</li>
+              <li>+ Invariant terhadap rotasi dan scaling</li>
+            </ul>
+          </div>
+          <div>
+            <h5 class="text-rose-400 font-bold text-xs uppercase tracking-wider mb-2">Batasan</h5>
+            <ul class="text-sm text-slate-400 space-y-1">
+              <li>− Memerlukan komputasi matriks kovarians</li>
+              <li>− Butuh data yang cukup banyak</li>
+              <li>− Lambat untuk dataset besar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Perbandingan -->
+    <section id="perbandingan" class="mb-12">
+      <h2 class="flex items-center text-xl sm:text-2xl font-bold text-white mb-6" style="font-family:'Sora',sans-serif;">
+        <span class="section-bar"></span>Perbandingan Semua Metrik
+      </h2>
+      <div class="overflow-x-auto rounded-lg border border-[#2a2a4a] mb-8">
+        <table>
+          <thead>
+            <tr><th>Metrik</th><th>Formula</th><th>Tipe Data</th><th>Keunggulan</th><th>Kelemahan</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong class="text-white">Euclidean</strong></td><td><code class="text-amber-400 text-xs font-mono">√Σ(xᵢ−yᵢ)²</code></td><td>Numerik kontinu</td><td>Intuitif, geometris</td><td>Sensitif outlier, skala</td></tr>
+            <tr><td><strong class="text-white">Manhattan</strong></td><td><code class="text-amber-400 text-xs font-mono">Σ|xᵢ−yᵢ|</code></td><td>Numerik kontinu</td><td>Robust outlier, high-dim</td><td>Tidak geometris</td></tr>
+            <tr><td><strong class="text-white">Minkowski</strong></td><td><code class="text-amber-400 text-xs font-mono">(Σ|xᵢ−yᵢ|ᵖ)^1/p</code></td><td>Numerik kontinu</td><td>Generalisasi fleksibel</td><td>Butuh tuning p</td></tr>
+            <tr><td><strong class="text-white">Chebyshev</strong></td><td><code class="text-amber-400 text-xs font-mono">max|xᵢ−yᵢ|</code></td><td>Numerik kontinu</td><td>Satu dimensi dominan</td><td>Abaikan dimensi lain</td></tr>
+            <tr><td><strong class="text-white">Hamming</strong></td><td><code class="text-amber-400 text-xs font-mono">Σ𝟙[xᵢ≠yᵢ]</code></td><td>Kategorikal, string</td><td>Tepat untuk kategorikal</td><td>Hanya panjang sama</td></tr>
+            <tr><td><strong class="text-white">Cosine</strong></td><td><code class="text-amber-400 text-xs font-mono">1−(x·y)/(‖x‖‖y‖)</code></td><td>Dense/sparse vektor</td><td>Magnitude invariant</td><td>Abaikan panjang vektor</td></tr>
+            <tr><td><strong class="text-white">Mahalanobis</strong></td><td><code class="text-amber-400 text-xs font-mono">√[(x−y)ᵀS⁻¹(x−y)]</code></td><td>Numerik berkorelasi</td><td>Handle korelasi &amp; skala</td><td>Butuh banyak data</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Panduan Cepat -->
+      <h3 class="text-white font-bold mb-4">Panduan Pemilihan Metrik</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="card p-4 border-l-4" style="border-left-color:#34d399;">
+          <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Data Numerik Umum</div>
+          <div class="text-white font-bold text-sm">Euclidean Distance</div>
+          <div class="text-slate-400 text-xs mt-1">Setelah normalisasi fitur</div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#38bdf8;">
+          <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Dimensi Tinggi / Ada Outlier</div>
+          <div class="text-white font-bold text-sm">Manhattan Distance</div>
+          <div class="text-slate-400 text-xs mt-1">Lebih robust dari Euclidean</div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#fbbf24;">
+          <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Data Kategorikal</div>
+          <div class="text-white font-bold text-sm">Hamming Distance</div>
+          <div class="text-slate-400 text-xs mt-1">Binary atau nominal features</div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#34d399;">
+          <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Data Teks / NLP</div>
+          <div class="text-white font-bold text-sm">Cosine Similarity</div>
+          <div class="text-slate-400 text-xs mt-1">Frekuensi kata atau embeddings</div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#a78bfa;">
+          <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Fitur Berkorelasi</div>
+          <div class="text-white font-bold text-sm">Mahalanobis Distance</div>
+          <div class="text-slate-400 text-xs mt-1">Otomatis handle korelasi</div>
+        </div>
+        <div class="card p-4 border-l-4" style="border-left-color:#818cf8;">
+          <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Ingin Fleksibilitas</div>
+          <div class="text-white font-bold text-sm">Minkowski Distance</div>
+          <div class="text-slate-400 text-xs mt-1">Tune parameter p via CV</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <div class="flex flex-wrap gap-3 justify-between mt-8">
+      <a href="materi.html" class="btn-s">&larr; Kembali: Materi KNN</a>
+      <a href="bobot.html" class="btn-p">Lanjut: Pembobotan &rarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-[#2a2a4a] py-8 text-center mt-8">
+    <p class="text-slate-500 text-sm">KNN Learning Hub &mdash; Panduan Komprehensif K-Nearest Neighbors</p>
+  </footer>
+
+</body>
+</html>
